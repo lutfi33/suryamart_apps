@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use App\Livewire\Voucher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,7 +23,16 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'contact',
+        'categories',
+        'id_voucher',
     ];
+
+    public function toVoucher(){
+        return $this->belongsToMany(Voucher::class, 'voucher_id', 'user_id', 'id');
+    }
+
 
     /**
      * The attributes that should be hidden for serialization.

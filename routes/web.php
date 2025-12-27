@@ -1,18 +1,60 @@
 <?php
 
-use App\Livewire\Counter;
+use App\Livewire\Auth\Login;
+use App\Livewire\CreateVoucher;
+use App\Livewire\Evoucher;
+use App\Livewire\Layouts\Dashboard;
+use App\Livewire\Member;
+use App\Livewire\Profile;
+use App\Livewire\Setting;
+use App\Livewire\Statistik;
 use App\Livewire\Transaction;
+use App\Livewire\Voucher;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 
-Route::view('/', 'welcome');
-Route::get('/counter', Counter::class);
-Route::get('/transaction', Transaction::class);
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+// Halaman untuk Tamu (Belum Login)
+Route::middleware('guest')->group(function () {
+    Route::get('/', Login::class)->name('login');
+    Route::get('/member', Member::class)->name('member');
+    
+});
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/logout', function (Request $request) {
+        Auth::logout();
+ 
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+ 
+        return redirect('/');
+    })->name('logout');
 
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
+    // ROLE USERS
+    Route::middleware(['role:cashier'])->group(function () {
+        Route::get('/voucher', Voucher::class)->name('voucher');
+        Route::get('/user-member', Member::class)->name('user.member');
+    });
+    // ROLE USERS
+    Route::middleware(['role:users'])->group(function () {
+        Route::get('/statistik', Statistik::class)->name('statistik');
+        Route::get('/transaksi', Transaction::class)->name('transaksi');
+    });
+    // ROLE SUPERUSER
+    Route::middleware(['role:superuser'])->group(function () {
+        Route::get('/e-voucher', Evoucher::class)->name('evoucher');
+        Route::get('/sp-transaksi', Transaction::class)->name('lp.transaksi');
+        Route::get('/member', Member::class)->name('member');
+        Route::get('/setting', Setting::class)->name('setting');
+        Route::get('/add-voucher-new', CreateVoucher::class)->name('vouchers.create');
+    });
+    
+    // Rute Profile (Bisa diakses semua role)
+    Route::get('/profile', Profile::class)->name('profile');
 
-require __DIR__.'/auth.php';
+});
+// Route::get('/', Dashboard::class)->name('dashboard');
+

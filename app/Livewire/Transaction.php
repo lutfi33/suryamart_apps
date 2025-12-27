@@ -2,17 +2,16 @@
 
 namespace App\Livewire;
 
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
+
+#[Title('Transaction')]
 
 class Transaction extends Component
 {
 
-    public $task;
-    public $data = [];
-
-    public function submit(){
-        $this->data[] = $this->task;
-    }
+    #[Layout('layouts.app')]
     public function render()
     {
         return view('livewire.transaction');
