@@ -1,11 +1,13 @@
 <div>
     <div class="space-y-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
 
-            <div class="lg:col-span-1">
+            <!-- KOLOM KIRI (LEBIH BESAR) -->
+            <div>
                 <div
                     class="relative h-56 w-full bg-gradient-to-br from-yellow-400 via-orange-600 to-pink-600 rounded-3xl p-6 text-white shadow-2xl shadow-indigo-200 overflow-hidden group">
+
                     <div
                         class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all">
                     </div>
@@ -14,19 +16,22 @@
                     <div class="relative h-full flex flex-col justify-between">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs text-indigo-100 font-medium uppercase tracking-widest">Premium Member
+                                <p class="text-xs text-indigo-100 font-medium uppercase tracking-widest">
+                                    Premium Member
                                 </p>
                                 <h3 class="text-lg font-bold mt-1">Voucher Belanja</h3>
                             </div>
+
                             <svg class="w-10 h-10 text-white/80" fill="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
                             </svg>
                         </div>
 
                         <div>
                             <p class="text-xs text-indigo-100 mb-1">Total Balance</p>
-                            <p class="text-3xl font-extrabold tracking-tight">Rp 45.250.000</p>
+                            <p class="text-3xl font-bold tracking-tight">
+                                Rp {{ $totalSaldo }}
+                            </p>
                         </div>
 
                         <div class="flex justify-between items-end">
@@ -37,9 +42,12 @@
                                 </div>
                                 <div>
                                     <p class="text-[10px] text-indigo-100 uppercase">Card Holder</p>
-                                    <p class="text-sm font-semibold">{{ Auth::user()->name }}</p>
+                                    <p class="text-sm font-semibold">
+                                        {{ Auth::user()->name }}
+                                    </p>
                                 </div>
                             </div>
+
                             <div class="flex -space-x-2">
                                 <div class="w-8 h-8 rounded-full bg-white/20 border border-white/30 backdrop-blur-md">
                                 </div>
@@ -51,9 +59,11 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- KOLOM KANAN (LEBIH KECIL) -->
+            <div class="space-y-6">
                 <div
-                    class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5 hover:border-indigo-200 transition-all">
+                    class="bg-white  h-56 p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5 hover:border-indigo-200 transition-all">
+
                     <div
                         class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,51 +71,40 @@
                                 d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                         </svg>
                     </div>
+
                     <div>
                         <p class="text-slate-500 text-sm font-medium">Penggunaan Voucher</p>
-                        <h4 class="text-2xl font-bold text-slate-800">Rp 12.400.000</h4>
+                        <h4 class="text-2xl font-bold text-slate-800">
+                            Rp {{ $totalUseVoucher ?? 0 }}
+                        </h4>
                         <p class="text-emerald-500 text-xs font-bold mt-1">Total</p>
                     </div>
                 </div>
-
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5 hover:border-rose-200 transition-all">
-                    <div
-                        class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center shrink-0">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-slate-500 text-sm font-medium">Voucher Tidak Digunakan</p>
-                        <h4 class="text-2xl font-bold text-slate-800">Rp 5.230.000</h4>
-                        <p class="text-rose-500 text-xs font-bold mt-1">Total</p>
-                    </div>
-                </div>
             </div>
+
         </div>
+
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                            <th class="px-6 py-4 font-semibold">ID</th>
                             <th class="px-6 py-4 font-semibold">Voucher</th>
                             <th class="px-6 py-4 font-semibold">Amount</th>
-                            <th class="px-6 py-4 font-semibold">Date</th>
+                            <th class="px-6 py-4 font-semibold">Expired</th>
                             <th class="px-6 py-4 font-semibold">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach ($transactions as $item)
+                        @foreach ($user->vouchers as $item)
                             <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="px-6 py-4 text-sm font-medium text-blue-600">{{ $item->id_user }}</td>
-                                <td class="px-6 py-4 text-sm font-semibold text-slate-900">{{ $item->id_voucher }}</td>
+                                <td class="px-6 py-4 text-sm font-medium text-blue-600">{{ $item->name_voucher }}</td>
                                 <td class="px-6 py-4 text-sm text-slate-600">Rp
-                                    {{ number_format($item->total_amount, 0, ',', '.') }}</td>
-                                <td class="px-6 py-4 text-sm text-slate-500">{{ $item->dateTime }}</td>
+                                    {{ number_format($item->pivot->saldo, 0, ',', '.') }}</td>
+
+                                <td class="px-6 py-4 text-sm font-semibold text-slate-900">
+                                    {{ \Carbon\Carbon::parse($item->tenggat_voucher)->format('d M Y') }}</td>
                                 <td class="px-6 py-4">
                                     <span
                                         class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Aktif</span>
@@ -163,7 +162,8 @@
                                 <p class="text-sm font-bold text-slate-800 truncate">Transaksi Belanja</p>
                                 <p class="text-xs text-slate-400">{{ $item->dateTime }}</p>
                             </div>
-                            <div class="ml-auto text-sm font-bold text-rose-500 truncate">Rp {{ $item->total_amount }}</div>
+                            <div class="ml-auto text-sm font-bold text-rose-500 truncate">Rp {{ $item->total_amount }}
+                            </div>
                         </div>
                     @endforeach
 

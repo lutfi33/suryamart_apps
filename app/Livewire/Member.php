@@ -7,15 +7,18 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use App\Imports\MembersImport;
+use App\Models\Vouchers;
 use Livewire\Attributes\Title;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Facades\Excel;
+
 #[Title('Member')]
 class Member extends Component
 {
     // Properti yang terhubung ke wire:model
     public $name, $email, $no_wa, $role, $id_card;
-    
+    public $id_unik = 2520;
     use WithPagination; // Aktifkan jika Anda ingin ada halaman (1, 2, 3)
 
     public $search = ''; // Properti yang terhubung ke wire:model.live
@@ -30,33 +33,44 @@ class Member extends Component
 
     public function save()
     {
-        // Validasi data
-        $validated = $this->validate([
-            'name'  => 'required|min:3',
-            'email' => 'required|email|unique:users,email',
-            'no_wa' => 'required|numeric',
-            'role'  => 'required',
-            'id_card'  => 'nullable',
+        // 1. Validasi awal
+        $this->validate([
+            'name'    => 'required|min:3',
+            'email'   => 'nullable|email|unique:users,email',
+            'no_wa'   => 'required|numeric|unique:users,contact',
+            'role'    => 'required',
+            'id_card' => 'required',
         ]);
 
+        // 2. Format ID Voucher
+        $defaultId = '2520' . $this->id_card;
 
-        $defaultId = 252512 . $this->id_card;
+        // 3. Pengecekan ID Voucher (PERBAIKAN DISINI)
+        // Cek apakah ID sudah ada di database
+        if (User::where('id_voucher', $defaultId)->exists()) {
+            // Tampilkan error spesifik di field id_card
+            $this->addError('id_card', 'ID Card ini sudah terdaftar sebagai Member/Voucher.');
+            return; // BERHENTI DISINI agar tidak lanjut ke create
+        }
 
-        // Simpan ke model User
+        // 4. Format Nomor WA (Menghapus angka 0 di depan jika user mengetik 08xxx)
+        $cleanWa = ltrim($this->no_wa, '0');
+        $format_wa = '62' . $cleanWa;
+
+        // 5. Simpan Data
         User::create([
             'id_voucher' => $defaultId,
-            'name'     => $this->name,
-            'email'    => $this->email,
-            'categories'    => $this->role,
-            'contact'    => $this->no_wa,
-            'role'     => 'users',
-            'password' => Hash::make($this->no_wa), // Password default
+            'name'       => $this->name,
+            'email'      => $this->email,
+            'categories' => $this->role,
+            'contact'    => $format_wa,
+            'role'       => 'users',
+            'password'   => Hash::make($format_wa),
         ]);
 
-        // Reset form setelah simpan
-        $this->reset(['name', 'email', 'no_wa', 'role']);
+        // 6. Reset & Notifikasi
+        $this->reset(['name', 'email', 'no_wa', 'role', 'id_card']);
 
-        // Kirim notifikasi atau tutup modal via browser event
         $this->dispatch('close-modal');
         session()->flash('success', 'Data member berhasil disimpan.');
     }
@@ -79,29 +93,54 @@ class Member extends Component
             // 3. Reset Input & Tutup Modal
             $this->reset('file_excel');
             $this->dispatch('close-excel-modal');
-            
+
             // 4. Notifikasi
             session()->flash('success', 'Data Member berhasil diimport secara massal.');
-            
         } catch (\Exception $e) {
             // Jika ada error (misal: format kolom salah)
             session()->flash('error', 'Gagal import! Periksa kembali format file Anda.');
         }
     }
 
+    public function delete($id)
+    {
+        try {
+
+            // 2. Cari User
+            $user = User::find($id);
+
+            if ($user) {
+                // 3. Hapus User
+                // Pastikan relasi di database sudah 'ON DELETE CASCADE' jika ingin otomatis hapus voucher
+                // Jika tidak, hapus manual relasinya dulu: $user->vouchers()->detach();
+                $user->delete();
+
+                session()->flash('success', 'Member berhasil dihapus dari sistem.');
+            } else {
+                session()->flash('error', 'Member tidak ditemukan.');
+            }
+        } catch (\Exception $e) {
+            // Tangani jika ada error database (misal foreign key constraint)
+            session()->flash('error', 'Gagal menghapus: Data ini masih terkait dengan transaksi lain.');
+        }
+    }
 
     public function render()
     {
-       // Logika Query Pencarian
+        // Logika Query Pencarian
         $members = User::query()
+            ->where('role', 'users') // 👈 FILTER ROLE
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhere('id_voucher', 'like', '%' . $this->search . '%')
-                      ->orWhere('role', 'like', '%' . $this->search . '%')
-                      ->orWhere('email', 'like', '%' . $this->search . '%');
+                $query->where(function ($q) {
+                    $q->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('id_voucher', 'like', '%' . $this->search . '%')
+                        ->orWhere('email', 'like', '%' . $this->search . '%');
+                });
             })
-            ->latest() // Urutkan dari yang terbaru
-            ->paginate(10); // Ambil 10 data per halaman
+            ->latest()
+            ->paginate(10);
+
+
 
         return view('livewire.member', [
             'members' => $members

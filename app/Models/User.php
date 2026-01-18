@@ -6,12 +6,14 @@ namespace App\Models;
 
 use App\Livewire\Voucher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
+    use SoftDeletes;
     use HasFactory, Notifiable;
 
     /**
@@ -29,10 +31,13 @@ class User extends Authenticatable
         'id_voucher',
     ];
 
-    public function toVoucher(){
-        return $this->belongsToMany(Voucher::class, 'voucher_id', 'user_id', 'id');
+    public function vouchers()
+    {
+        // Pastikan panggil Voucher::class (Singular) sesuai perbaikan di atas
+        return $this->belongsToMany(Vouchers::class, 'pivot_voucher', 'user_id', 'voucher_id')
+                    ->withPivot('saldo')
+                    ->withTimestamps();
     }
-
 
     /**
      * The attributes that should be hidden for serialization.

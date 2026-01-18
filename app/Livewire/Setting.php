@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Employee;
 use App\Models\User;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
@@ -12,12 +13,65 @@ class Setting extends Component
 {
     use WithPagination;
 
+    // Helper: Reset Form
+    public function resetForm()
+    {
+        $this->reset(['name', 'email', 'no_wa', 'role', 'password', 'memberId', 'editMode', 'name_employee', 'id_card_employee', 'role_employee', 'employeeId']);
+    }
+
     // Properti Data
-    public $name, $email, $no_wa, $role, $password;
+    public $name, $email, $no_wa, $role, $password, $id_card_employee, $name_employee, $role_employee;
 
     // Properti State
-    public $memberId = null; 
+    public $memberId = null;
     public $editMode = false;
+    public $employeeId = null;
+
+    // edit employee
+    public function editEmployee($id)
+    {
+        $employeeData = Employee::findOrFail($id);
+        if ($employeeData) {
+            $this->employeeId       = $employeeData->id; 
+            $this->id_card_employee = $employeeData->id_card;
+            $this->name_employee = $employeeData->name;
+            $this->role_employee = $employeeData->role;
+
+            $this->editMode = true;
+            $this->dispatch('open-employee-modal');
+        }
+    }
+
+    public function save_employee()
+    {
+        $this->validate([
+            'name_employee' => 'required',
+            'role_employee' => 'required',
+        ]);
+
+        if ($this->editMode && $this->employeeId) {
+
+            Employee::findOrFail($this->employeeId)->update([
+                'id_card' => $this->id_card_employee,
+                'name'    => $this->name_employee,
+                'role'    => $this->role_employee,
+            ]);
+
+            session()->flash('success', 'Data karyawan berhasil diperbarui.');
+        } else {
+
+            Employee::create([
+                'id_card' => '229' . $this->id_card_employee,
+                'name'    => $this->name_employee,
+                'role'    => $this->role_employee,
+            ]);
+
+            session()->flash('success', 'Data karyawan berhasil ditambahkan.');
+        }
+
+        $this->dispatch('close-modal');
+        $this->resetForm();
+    }
 
     // 1. FUNGSI SAVE (Menangani Create & Update)
     public function save()
@@ -25,7 +79,7 @@ class Setting extends Component
         // A. Aturan Validasi Dinamis
         // Password wajib jika tambah baru, tapi opsional jika edit
         $passwordRule = $this->editMode ? 'nullable|min:6' : 'required|min:6';
-        
+
         // Email harus unik, tapi abaikan ID milik user yang sedang diedit
         $emailRule = 'required|email|unique:users,email';
         if ($this->editMode) {
@@ -44,11 +98,11 @@ class Setting extends Component
         if ($this->editMode) {
             // --- LOGIKA UPDATE ---
             $user = User::find($this->memberId);
-            
+            $nowa = 62 . $this->no_wa;
             $dataUpdate = [
                 'name'       => $this->name,
                 'email'      => $this->email,
-                'contact'    => $this->no_wa, // Mapping ke kolom 'contact'
+                'contact'    => $nowa, // Mapping ke kolom 'contact'
                 'categories' => $this->role,  // Mapping ke kolom 'categories'
                 'role'       => $this->role,
             ];
@@ -60,7 +114,6 @@ class Setting extends Component
 
             $user->update($dataUpdate);
             session()->flash('success', 'Data user berhasil diperbarui.');
-
         } else {
             // --- LOGIKA CREATE BARU ---
             User::create([
@@ -99,6 +152,8 @@ class Setting extends Component
         }
     }
 
+
+
     // 3. FUNGSI CREATE (Persiapan Modal Kosong)
     // Panggil ini di tombol "Tambah User Baru" -> wire:click="create"
     public function create()
@@ -128,19 +183,29 @@ class Setting extends Component
         }
     }
 
-    // Helper: Reset Form
-    public function resetForm()
+    public function deleteItemEmployee($id)
     {
-        $this->reset(['name', 'email', 'no_wa', 'role', 'password', 'memberId', 'editMode']);
+        $data = Employee::find($id);
+        if ($data) {
+            $data->delete();
+            session()->flash('success', 'Berhasil menghapus data Karyawan');
+        } else {
+            session()->flash('error', 'Gagal menghapus data.');
+        }
     }
+
+
+
+
 
     public function render()
     {
         return view('livewire.setting', [
-            // Gunakan paginate agar performa lebih baik jika data banyak
+            // Member pakai pagination
             'member' => User::whereIn('role', ['cashier', 'superuser'])
-                        ->latest()
-                        ->paginate(10) 
+                ->latest()
+                ->paginate(10),
+            'employee' => Employee::latest()->get(),
         ]);
     }
 }

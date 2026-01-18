@@ -1,14 +1,19 @@
 <?php
 
+use App\Livewire\Attendance;
 use App\Livewire\Auth\Login;
 use App\Livewire\CreateVoucher;
+use App\Livewire\DeletedMember;
 use App\Livewire\Evoucher;
 use App\Livewire\Layouts\Dashboard;
+use App\Livewire\ManageVoucher;
 use App\Livewire\Member;
 use App\Livewire\Profile;
 use App\Livewire\Setting;
 use App\Livewire\Statistik;
 use App\Livewire\Transaction;
+use App\Livewire\UpdateDataMember;
+use App\Livewire\UserAttendance;
 use App\Livewire\Voucher;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +42,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:cashier'])->group(function () {
         Route::get('/voucher', Voucher::class)->name('voucher');
         Route::get('/user-member', Member::class)->name('user.member');
+        Route::get('/user-attendance', UserAttendance::class)->name('cashier.attendance');
+        Route::get('/member/{id}/updata-data-user', UpdateDataMember::class)->name('cashier.edit');
     });
     // ROLE USERS
     Route::middleware(['role:users'])->group(function () {
@@ -49,7 +56,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/sp-transaksi', Transaction::class)->name('lp.transaksi');
         Route::get('/member', Member::class)->name('member');
         Route::get('/setting', Setting::class)->name('setting');
+        Route::get('/attendace', Attendance::class)->name('attendace');
         Route::get('/add-voucher-new', CreateVoucher::class)->name('vouchers.create');
+        Route::get('/deleted-member', DeletedMember::class)->name('deleted.member');
+
+        Route::get('/member/{id}/updata-data', UpdateDataMember::class)->name('member.edit');
+        Route::get('/e-voucher/{id}/manage-voucher', ManageVoucher::class)->name('evoucher.manage');
     });
     
     // Rute Profile (Bisa diakses semua role)

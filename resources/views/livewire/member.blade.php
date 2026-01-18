@@ -1,4 +1,4 @@
-<div class="space-y-6"x-data="{ openModal: false, openExcelModal: false, openDropdown: false, editMode: false }" @close-modal.window="openModal = false"
+<div class="space-y-6"x-data="{ openModal: false, openExcelModal: false, openDropdown: false, editMode: false, showDeleteModal: false, deleteId: null }" @close-modal.window="openModal = false"
     @close-excel-modal.window="openExcelModal = false">
     @if (session()->has('success'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
@@ -48,7 +48,12 @@
             @endif
         </div>
 
-        <div x-data="{ openDropdown: false }" class="relative inline-block text-left w-full md:w-auto">
+        {{-- <div x-data="{ openDropdown: false }" class="relative flex text-left w-full md:w-auto">
+
+            <button
+                class="flex items-center justify-center gap-2 px-3 py-2.5 bg-orange-400 hover:bg-rose-700 text-white rounded-xl font-bold shadow-lg shadow-rose-600/20 transition-all active:scale-95 w-full me-3">
+                Dat Terhapus
+            </button>
 
             <button @click="openDropdown = !openDropdown" @click.away="openDropdown = false"
                 class="flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow-lg shadow-rose-600/20 transition-all active:scale-95 w-full">
@@ -96,7 +101,92 @@
                     </button>
                 </div>
             </div>
+        </div> --}}
+        <div x-data="{ openDropdown: false }" class="relative flex flex-col md:flex-row gap-2 w-full md:w-auto">
+
+            <!-- Tombol Data Terhapus (Secondary) -->
+            <a href="{{ route('deleted.member') }}" wire:navigate
+                class="flex items-center justify-center gap-2 px-4 py-2.5
+               bg-orange-100 text-orange-700 hover:bg-orange-200
+               rounded-xl font-semibold shadow-sm transition-all
+               active:scale-95 w-full md:w-auto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22" />
+                </svg>
+                Data Terhapus
+            </a>
+
+            <!-- Tombol Tambah Data (Primary) -->
+            <button @click="openDropdown = !openDropdown" @click.away="openDropdown = false"
+                class="flex items-center justify-center gap-2 px-5 py-2.5
+               bg-rose-600 hover:bg-rose-700 text-white
+               rounded-xl font-bold shadow-lg shadow-rose-600/20
+               transition-all active:scale-95 w-full md:w-auto">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+
+                <span>Tambah Data</span>
+
+                <svg class="w-4 h-4 transition-transform duration-200" :class="openDropdown ? 'rotate-180' : ''"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+
+            <!-- Dropdown -->
+            <div x-show="openDropdown" x-cloak x-transition
+                class="absolute right-0 top-full mt-2 w-64
+               bg-white border border-slate-100
+               rounded-2xl shadow-xl z-50 overflow-hidden">
+
+                <div class="p-2 space-y-1">
+
+                    <!-- Tambah Member -->
+                    <button @click="openModal = true; editMode = false; openDropdown = false"
+                        class="flex items-start gap-3 w-full px-4 py-3
+                       text-sm text-slate-700 hover:bg-rose-50 hover:text-rose-600
+                       rounded-xl transition-colors group">
+
+                        <svg class="w-5 h-5 mt-0.5 text-slate-400 group-hover:text-rose-600" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+
+                        <div class="text-left">
+                            <p class="font-bold leading-tight">Tambah Member</p>
+                            <p class="text-xs text-slate-400">Input satu per satu</p>
+                        </div>
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="border-t border-slate-100 my-1"></div>
+
+                    <!-- Tambah Excel -->
+                    <button @click="openExcelModal = true; openDropdown = false"
+                        class="flex items-start gap-3 w-full px-4 py-3
+                       text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-600
+                       rounded-xl transition-colors group">
+
+                        <svg class="w-5 h-5 mt-0.5 text-slate-400 group-hover:text-emerald-600" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 2v-6m1 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+
+                        <div class="text-left">
+                            <p class="font-bold leading-tight">Tambah via Excel</p>
+                            <p class="text-xs text-slate-400">Import banyak data</p>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
         </div>
+
     </div>
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
@@ -106,6 +196,8 @@
                     <tr class="bg-slate-50/50 text-slate-500 text-xs uppercase tracking-widest">
                         <th class="px-6 py-4 font-bold">ID Member</th>
                         <th class="px-6 py-4 font-bold">Nama Lengkap</th>
+                        <th class="px-6 py-4 font-bold">Email</th>
+                        <th class="px-6 py-4 font-bold">Telepon</th>
                         <th class="px-6 py-4 font-bold">Kategori</th>
                         <th class="px-6 py-4 font-bold text-center">Aksi</th>
                     </tr>
@@ -114,13 +206,21 @@
                     @forelse($members as $member)
                         <tr class="hover:bg-slate-50/50 transition-colors group">
                             <td class="px-6 py-4 truncate font-mono font-medium text-pink-600">
-                                {{ $member->id_voucher }}</td>
+                                {{ substr($member->id_voucher, 0, 4) }}-{{ substr($member->id_voucher, 4) }}</td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <img src="https://ui-avatars.com/api/?name={{ urlencode($member->name) }}&background=random"
                                         class="w-8 h-8 rounded-full">
                                     <span class="font-bold text-slate-800 capitalize">{{ $member->name }}</span>
                                 </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <p>{{ $member->email }}</p>
+                            </td>
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="https://wa.e/+{{ $member->contact }}"
+                                    class="hover:text-amber-500">+{{ $member->contact }}</a>
                             </td>
                             <td class="px-6 py-4">
                                 <span
@@ -130,16 +230,18 @@
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button title="Edit"
+                                    <a href="{{ Auth::user()->role == 'cashier' ? route('cashier.edit', $member->id) : route('member.edit', $member->id) }}"
+                                        wire:navigate title="Edit"
                                         class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
-                                    </button>
-                                    <button title="Hapus"
-                                        class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all">
+                                    </a>
+                                    <button @click="deleteId = {{ $member->id }}; showDeleteModal = true"
+                                        class="p-2 text-slate-400 cursor-pointer hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                        title="Hapus User">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -163,6 +265,68 @@
         </div>
     </div>
 
+    {{-- delete --}}
+    {{-- 3. MODAL POPUP DELETE (Letakkan di paling bawah file blade) --}}
+    <template x-teleport="body">
+        <div x-show="showDeleteModal" x-cloak class="fixed inset-0 z-[999] flex items-center justify-center p-4">
+
+            {{-- Backdrop Blur (Latar Belakang Gelap) --}}
+            <div x-show="showDeleteModal" x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0" @click="showDeleteModal = false"
+                class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+
+            {{-- Konten Modal --}}
+            <div x-show="showDeleteModal"
+                x-transition:enter="transition ease-out duration-300 cubic-bezier(0.34, 1.56, 0.64, 1)"
+                x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-90"
+                class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 text-center overflow-hidden">
+
+                {{-- Hiasan Background Merah Pudar --}}
+                <div
+                    class="absolute top-0 left-1/2 -translate-x-1/2 -mt-10 w-32 h-32 bg-rose-50 rounded-full blur-3xl opacity-60 pointer-events-none">
+                </div>
+
+                {{-- Ikon Warning Berdenyut --}}
+                <div class="relative mx-auto w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mb-5">
+                    <div
+                        class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center animate-pulse">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+
+                {{-- Teks Konfirmasi --}}
+                <h3 class="text-xl font-black text-slate-800 mb-2">Hapus Member Ini?</h3>
+                <p class="text-sm text-slate-500 leading-relaxed mb-8">
+                    Data yang dihapus <span class="text-rose-600 font-bold">tidak dapat dikembalikan</span>. Semua
+                    riwayat transaksi user ini juga akan terhapus.
+                </p>
+
+                {{-- Tombol Aksi --}}
+                <div class="grid grid-cols-2 gap-3">
+                    {{-- Tombol Batal --}}
+                    <button @click="showDeleteModal = false"
+                        class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-bold transition-colors">
+                        Batal
+                    </button>
+
+                    {{-- Tombol Hapus (Panggil Livewire) --}}
+                    {{-- Perhatikan: $wire.delete(deleteId) mengirim ID dari Alpine ke PHP --}}
+                    <button @click="$wire.delete(deleteId); showDeleteModal = false"
+                        class="flex items-center justify-center cursor-pointer gap-2 py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow-lg shadow-rose-600/20 transition-all active:scale-95">
+                        <span>Hapus</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
 
     {{-- modal add excel --}}
     <template x-teleport="body">
@@ -292,15 +456,6 @@
                 <form wire:submit="save" class="p-6 space-y-4">
                     @csrf
                     <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">ID Card</label>
-                            <small class="text-amber-500">Scan Kartu di Card Reader</small>
-                            <input type="text" wire:model="id_card"
-                                class="w-full bg-slate-50 border-1 border-slate-500 border-slate-200 rounded-xl p-2 text-sm focus:ring-pink-500 @error('id_card') border-red-500 @enderror">
-                            @error('id_card')
-                                <span class="text-rose-500 text-[10px]">{{ $message }}</span>
-                            @enderror
-                        </div>
                         <div class="col-span-2 md:col-span-1">
                             <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
                             <input type="text" wire:model="name"
@@ -322,14 +477,26 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div class="col-span-2 md:col-span-1">
-                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">No WhatsApp</label>
-                            <input type="text" wire:model="no_wa"
-                                class="w-full bg-slate-50 border-slate-200 rounded-xl border-1 border-slate-500  p-2 text-sm focus:ring-pink-500 @error('no_wa') border-red-500 @enderror"
-                                placeholder="62923...">
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                                No WhatsApp
+                            </label>
+
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-sm text-slate-800 font-semibold pointer-events-none">
+                                    +62
+                                </span>
+
+                                <input type="text" wire:model="no_wa"
+                                    class="w-full pl-12 bg-slate-50 border border-slate-300 rounded-xl p-2 text-sm focus:ring-pink-500
+                            @error('no_wa') border-red-500 @enderror"
+                                    placeholder="8123456789" />
+                            </div>
+
                             @error('no_wa')
                                 <span class="text-rose-500 text-[10px]">{{ $message }}</span>
                             @enderror
                         </div>
+
 
                         <div class="col-span-2 md:col-span-1">
                             <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Kategori</label>
@@ -342,6 +509,23 @@
                                 <option value="lainnya">Lainnya</option>
                             </select>
                             @error('role')
+                                <span class="text-rose-500 text-[10px]">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Id-Member</label>
+                            <input type="text" readonly wire:model="id_unik"
+                                class="w-full bg-slate-50 border-slate-200 rounded-xl p-2 text-sm focus:ring-pink-500 @error('id_unik') border-red-500 @enderror">
+                            @error('id_unik')
+                                <span class="text-rose-500 text-[10px]">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Scan Kartu</label>
+                            <input type="text" wire:model="id_card"
+                                class="w-full bg-slate-50 border-1 border-slate-500 border-slate-200 rounded-xl p-2 text-sm focus:ring-pink-500 @error('id_card') border-red-500 @enderror">
+                            @error('id_card')
                                 <span class="text-rose-500 text-[10px]">{{ $message }}</span>
                             @enderror
                         </div>

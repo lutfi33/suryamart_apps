@@ -38,6 +38,9 @@
                 <x-sidebar-link href="{{ route('member') }}" :active="request()->routeIs('member')" icon="member">
                     Member
                 </x-sidebar-link>
+                <x-sidebar-link href="{{ route('attendace') }}" :active="request()->routeIs('attendace')" icon="page-attendance">
+                    Attendance
+                </x-sidebar-link>
                 <x-sidebar-link href="{{ route('setting') }}" :active="request()->routeIs('setting')" icon="setting">
                     Settings
                 </x-sidebar-link>
@@ -65,6 +68,9 @@
                 </x-sidebar-link>
                 <x-sidebar-link href="{{ route('user.member') }}" :active="request()->routeIs('user.member')" icon="member">
                     Member
+                </x-sidebar-link>
+                <x-sidebar-link href="{{ route('cashier.attendance') }}" :active="request()->routeIs('cashier.attendance')" icon="attendance">
+                    Presensi
                 </x-sidebar-link>
             @endif
 

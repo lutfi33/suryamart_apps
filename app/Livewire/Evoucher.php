@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\TransactionUser;
 use App\Models\User;
 use App\Models\Vouchers;
 use Livewire\Component;
@@ -21,13 +22,27 @@ class Evoucher extends Component
         $totalMember = User::where('role', $atribute)->count();
         return $totalMember;
     }
+    // total anggaran vouceher
+    public function totalAnggaranVoucher(){
+        $totalAnggaran = Vouchers::sum('totalVoucher');
+        return($totalAnggaran);
+    }
+
+    public function totalPemakaian() {
+        $useVoucher = TransactionUser::sum('total_amount');
+        return($useVoucher);
+    }
 
     public function render()
     {
+        $useAmount = $this->totalPemakaian();
+        $anggaran = $this->totalAnggaranVoucher();
         $voucherView = $this->totalVoucher();
         $atribute = 'users';
         $memberTotal = $this->totalMember($atribute);
+        $vouchers = Vouchers::get();
+        $totalVoucher = $this->totalVoucher();
 
-        return view('livewire.evoucher', compact('voucherView', 'memberTotal'));
+        return view('livewire.evoucher', compact('voucherView', 'memberTotal', 'vouchers', 'anggaran', 'useAmount', 'totalVoucher'));
     }
 }
