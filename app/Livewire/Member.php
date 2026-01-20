@@ -7,6 +7,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use App\Imports\MembersImport;
+use App\Models\Categories;
 use App\Models\Vouchers;
 use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +59,7 @@ class Member extends Component
         $format_wa = '62' . $cleanWa;
 
         // 5. Simpan Data
-        User::create([
+        $user = User::create([
             'id_voucher' => $defaultId,
             'name'       => $this->name,
             'email'      => $this->email,
@@ -66,6 +67,11 @@ class Member extends Component
             'contact'    => $format_wa,
             'role'       => 'users',
             'password'   => Hash::make($format_wa),
+        ]);
+
+        $user->userToMyAmount()->create([
+            'amount'     => 0,
+            'id_card'     => $defaultId,
         ]);
 
         // 6. Reset & Notifikasi
@@ -128,6 +134,7 @@ class Member extends Component
     public function render()
     {
         // Logika Query Pencarian
+        $dataCategories = Categories::orderBy('nominal', 'desc')->get();
         $members = User::query()
             ->where('role', 'users') // 👈 FILTER ROLE
             ->when($this->search, function ($query) {
@@ -143,7 +150,8 @@ class Member extends Component
 
 
         return view('livewire.member', [
-            'members' => $members
+            'members' => $members,
+            'dataCategories' => $dataCategories
         ]);
     }
 }

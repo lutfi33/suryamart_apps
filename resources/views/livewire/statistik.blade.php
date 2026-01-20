@@ -6,7 +6,7 @@
             <!-- KOLOM KIRI (LEBIH BESAR) -->
             <div>
                 <div
-                    class="relative h-56 w-full bg-gradient-to-br from-yellow-400 via-orange-600 to-pink-600 rounded-3xl p-6 text-white shadow-2xl shadow-indigo-200 overflow-hidden group">
+                    class="relative h-56 w-full bg-gradient-to-br from-rose-600 via-orange-600 to-yellow-400 rounded-3xl p-6 text-white shadow-2xl shadow-indigo-200 overflow-hidden group">
 
                     <div
                         class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all">
@@ -17,9 +17,9 @@
                         <div class="flex justify-between items-start">
                             <div>
                                 <p class="text-xs text-indigo-100 font-medium uppercase tracking-widest">
-                                    Premium Member
+                                    Voucher Belanja
                                 </p>
-                                <h3 class="text-lg font-bold mt-1">Voucher Belanja</h3>
+                                <h3 class="text-lg font-bold mt-1 capitalize">{{ Auth::user()->name }}</h3>
                             </div>
 
                             <svg class="w-10 h-10 text-white/80" fill="currentColor" viewBox="0 0 24 24">
@@ -30,20 +30,20 @@
                         <div>
                             <p class="text-xs text-indigo-100 mb-1">Total Balance</p>
                             <p class="text-3xl font-bold tracking-tight">
-                                Rp {{ $totalSaldo }}
+                                Rp {{ $totalSaldo->amount }}
                             </p>
                         </div>
 
                         <div class="flex justify-between items-end">
                             <div class="flex gap-4">
                                 <div>
-                                    <p class="text-[10px] text-indigo-100 uppercase">Valid Thru</p>
-                                    <p class="text-sm font-semibold">12/28</p>
+                                    <p class="text-[10px] text-indigo-100 uppercase">Reg-Update</p>
+                                    <p class="text-sm font-semibold">{{ \Carbon\Carbon::parse($totalSaldo->updated_at)->translatedFormat('d F Y') }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] text-indigo-100 uppercase">Card Holder</p>
+                                    <p class="text-[10px] text-indigo-100 uppercase">Categories</p>
                                     <p class="text-sm font-semibold">
-                                        {{ Auth::user()->name }}
+                                        {{ Auth::user()->categories }}
                                     </p>
                                 </div>
                             </div>
@@ -92,7 +92,7 @@
                         <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
                             <th class="px-6 py-4 font-semibold">Voucher</th>
                             <th class="px-6 py-4 font-semibold">Amount</th>
-                            <th class="px-6 py-4 font-semibold">Expired</th>
+                            <th class="px-6 py-4 font-semibold">Active</th>
                             <th class="px-6 py-4 font-semibold">Status</th>
                         </tr>
                     </thead>

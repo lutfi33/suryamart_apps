@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Models\Categories;
+use App\Models\MyAmount;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\Attributes\Title;
@@ -19,9 +21,9 @@ class Statistik extends Component
 
         // 2. Hitung Total Saldo dari Pivot
         // Kita menjumlahkan kolom 'saldo' yang ada di tabel penghubung (pivot)
-        $totalSaldo = $user->vouchers->sum('pivot.saldo');
+        $totalSaldo = MyAmount::where('user_id', $user->id)->first();
 
-        $totalUseVoucher = TransactionUser::where('id', Auth::id())->sum('total_amount');
+        $totalUseVoucher = TransactionUser::where('id_user', Auth::user()->id)->sum('total_amount');
 
         // 3. Ambil Transaksi (Hanya milik user ini, urutkan terbaru)
         // Asumsi nama kolom di tabel transaksi adalah 'user_id'

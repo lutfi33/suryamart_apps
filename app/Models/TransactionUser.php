@@ -10,9 +10,9 @@ class TransactionUser extends Model
     use SoftDeletes; 
     protected $fillable = [
         'id_user',
-        'id_voucher',
         'total_amount',
         'dateTime',
+        'cashier',
     ];
     //
 }

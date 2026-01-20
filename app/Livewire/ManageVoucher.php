@@ -2,11 +2,12 @@
 
 namespace App\Livewire;
 
-use App\Models\TransactionUser;
 use Livewire\Component;
 use App\Models\Vouchers;
+use App\Models\Categories;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Title;
+use App\Models\TransactionUser;
 use Livewire\Attributes\Layout;
 
 #[Title('Manage Voucher')]
@@ -18,7 +19,6 @@ class ManageVoucher extends Component
 
     // Data untuk tabel bawah
     public $users = [];
-    public $transactions = [];
 
     public function mount($id)
     {
@@ -35,8 +35,7 @@ class ManageVoucher extends Component
         // Load relasi
         $this->users = $voucher->toUser;
         // Asumsi Anda punya relasi transactions di model Voucher
-        // Jika tidak, Anda bisa query manual: Transaction::where('voucher_id', $id)->get()
-        $transactions = TransactionUser::where('id', $id)->get();
+
     }
 
     public function update()
@@ -69,6 +68,9 @@ class ManageVoucher extends Component
     }
     public function render()
     {
-        return view('livewire.manage-voucher');
+        $dataCategories = Categories::orderBy('nominal', 'desc')->get();
+        return view('livewire.manage-voucher', [
+            'dataCategories' => $dataCategories,
+        ]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use Livewire\Component;
+use App\Models\Categories;
 use Livewire\Attributes\Title;
 use App\Models\TransactionUser;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +22,7 @@ class UpdateDataMember extends Component
     public function mount($id)
     {
         // Ambil user beserta relasi voucher (pivot) untuk history
-        $user = User::with('vouchers')->findOrFail($id);
+        $user = User::with(['vouchers', 'userToMyAmount'])->findOrFail($id);
 
 
         $this->userId  = $user->id;
@@ -36,7 +37,7 @@ class UpdateDataMember extends Component
 
         // Hitung Total Saldo dari tabel pivot
         // $this->totalSaldo =
-        $this->totalSaldo = $user->vouchers->sum('pivot.saldo');
+        $this->totalSaldo = $user->userToMyAmount->amount;
 
         // Ambil data voucher untuk tabel riwayat
         $this->vouchers = $user->vouchers;
@@ -86,7 +87,8 @@ class UpdateDataMember extends Component
 
     public function render()
     {
+        $dataCategories = Categories::orderBy('nominal', 'desc')->get();
         $transaksi = TransactionUser::get();
-        return view('livewire.update-data-member', compact('transaksi'));
+        return view('livewire.update-data-member', compact('transaksi', 'dataCategories'));
     }
 }

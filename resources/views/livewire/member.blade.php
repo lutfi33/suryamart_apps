@@ -503,9 +503,9 @@
                             <select wire:model="role"
                                 class="w-full bg-slate-50 border-slate-200 rounded-xl p-2 border-1 text-sm focus:ring-pink-500 @error('role') border-red-500 @enderror">
                                 <option value="">Pilih Kategori</option>
-                                <option value="dosen">Dosen</option>
-                                <option value="tendik">Tendik</option>
-                                <option value="mahasiswa">Mahasiswa</option>
+                                @foreach ($dataCategories as $item)
+                                    <option value="{{ $item->name_categories }}" class="capitalize">{{ $item->name_categories }}</option>
+                                @endforeach
                                 <option value="lainnya">Lainnya</option>
                             </select>
                             @error('role')

@@ -2,11 +2,12 @@
 
 namespace App\Livewire;
 
-use App\Models\TransactionUser;
 use App\Models\User;
-use App\Models\Vouchers;
 use Livewire\Component;
+use App\Models\Vouchers;
+use App\Livewire\Voucher;
 use Livewire\Attributes\Title;
+use App\Models\TransactionUser;
 use Livewire\Attributes\Layout;
 
 #[Title('E-voucher')]
@@ -31,6 +32,26 @@ class Evoucher extends Component
     public function totalPemakaian() {
         $useVoucher = TransactionUser::sum('total_amount');
         return($useVoucher);
+    }
+
+    // delete
+    public function delete($id)
+    {
+        try {
+            $voucher = Vouchers::find($id);
+            
+            if ($voucher) {
+                // Hapus data (relasi di database sebaiknya cascade delete)
+                // Atau detach user dulu jika perlu: $voucher->users()->detach();
+                $voucher->delete();
+                
+                session()->flash('success', 'Voucher berhasil dihapus.');
+            } else {
+                session()->flash('error', 'Voucher tidak ditemukan.');
+            }
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal menghapus voucher: ' . $e->getMessage());
+        }
     }
 
     public function render()

@@ -17,7 +17,7 @@
             <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-slate-700 mb-2">Nama Voucher</label>
                 <input wire:model="name_voucher" type="text"
-                    class="w-full bg-slate-50 border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-pink-500"
+                    class="w-full bg-slate-100 border-slate-400 rounded-xl py-3 px-4 focus:ring-2 focus:ring-rose-500"
                     placeholder="Contoh: Voucher Spesial Tahun Baru">
                 @error('name_voucher')
                     <span class="text-xs text-red-500">{{ $message }}</span>
@@ -26,32 +26,39 @@
 
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Nominal (Rp)</label>
-                <input type="number" wire:model="nominal"
-                    class="w-full bg-slate-50 border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-pink-500"
+
+                {{-- Tambahkan wire:loading.attr="disabled" agar user tidak bisa ketik saat sedang loading --}}
+                <input type="number" wire:model="nominal" wire:loading.attr="disabled"
+                    class="w-full bg-slate-100 border-slate-400 rounded-xl py-3 px-4 focus:ring-2 focus:ring-rose-500 disabled:bg-slate-200"
                     placeholder="0">
+
+                {{-- Indikator Loading Kecil (Opsional) --}}
+                <span wire:loading wire:target="category" class="text-xs text-rose-500 mt-1">
+                    Mengambil data nominal...
+                </span>
+
                 @error('nominal')
                     <span class="text-xs text-red-500">{{ $message }}</span>
                 @enderror
             </div>
 
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Bulan & Tahun Tenggat</label>
-                <input type="month" wire:model="tenggat"
-                    class="w-full bg-slate-50 border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-pink-500">
-                @error('tenggat')
-                    <span class="text-xs text-red-500">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-slate-700 mb-2">Kategori Voucher</label>
+
+                {{-- wire:model.live WAJIB ADA agar hook 'updatedCategory' jalan --}}
                 <select wire:model.live="category" x-model="category"
                     @change="if(category === 'tertentu') showMemberModal = true"
-                    class="w-full bg-slate-50 border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-pink-500">
+                    class="w-full bg-slate-100 border-slate-400 rounded-xl py-3 px-4 focus:ring-2 focus:ring-pink-500">
+
                     <option value="semua">Semua</option>
-                    <option value="dosen">Dosen</option>
-                    <option value="tendik">Tendik</option>
-                    <option value="mahasiswa">Mahasiswa</option>
+
+                    @foreach ($dataCategories as $item)
+                        {{-- Pastikan value sesuai dengan yang dicari di database --}}
+                        <option value="{{ $item->name_categories }}" class="capitalize">
+                            {{ $item->name_categories }}
+                        </option>
+                    @endforeach
+
                     <option value="tertentu">Pilihan Tertentu...</option>
                 </select>
             </div>
@@ -79,12 +86,12 @@
                 <div class="p-6 border-b border-slate-100">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-xl font-bold text-slate-800">Pilih Member Spesifik</h3>
-                        <span class="bg-pink-100 text-pink-600 text-xs font-bold px-3 py-1 rounded-full">
+                        <span class="bg-pink-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-full">
                             {{ count($selectedMembers) }} Terpilih
                         </span>
                     </div>
                     <input type="text" wire:model.live="searchMember"
-                        class="w-full bg-slate-100 border-none rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-pink-500"
+                        class="w-full bg-slate-100 border-none rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-rose-500"
                         placeholder="Cari nama atau ID member...">
                 </div>
 
@@ -102,7 +109,7 @@
                                 </div>
                             </div>
                             <input type="checkbox" value="{{ $item->id }}" wire:model="selectedMembers"
-                                class="w-6 h-6 text-pink-600 border-slate-300 rounded-lg focus:ring-pink-500 cursor-pointer">
+                                class="w-6 h-6 text-rose-600 border-slate-300 rounded-lg focus:ring-rose-500 cursor-pointer">
                         </label>
                     @empty
                         <div class="text-center py-10 text-slate-400 italic text-sm">Member tidak ditemukan.</div>

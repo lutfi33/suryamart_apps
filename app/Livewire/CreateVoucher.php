@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Models\Categories;
+use App\Models\MyAmount;
 use App\Models\User;
 use Livewire\Component;
 use App\Models\Vouchers;
@@ -12,79 +14,116 @@ use Illuminate\Support\Facades\DB;
 class CreateVoucher extends Component
 {
     public $searchMember = '';
-    public $name_voucher, $nominal, $tenggat, $category = 'semua';
+    public $name_voucher, $nominal, $category = 'semua';
     public $selectedMembers = []; // Array ini menampung ID dari Checkbox
 
     protected $rules = [
         'name_voucher'    => 'required|string|max:255',
         'nominal'         => 'required|numeric|min:0',
-        'tenggat' => 'required',
         'category'        => 'required',
     ];
 
     public function store()
     {
-        $this->validate();
+        // 1. Validasi Input
+        $this->validate([
+            'name_voucher' => 'required|string|max:255',
+            'nominal'      => 'required|numeric|min:1',
+            'category'     => 'required',
+            // Jika kategori 'tertentu', maka selectedMembers wajib dipilih (array tidak boleh kosong)
+            'selectedMembers' => 'required_if:category,tertentu|array',
+        ]);
 
+        // 2. Logic Penentuan User (Ditaruh sebelum Transaksi agar hemat resource)
+        // Menggunakan logic dinamis agar tidak perlu hardcode 'dosen', 'tendik', dll.
+        $userIds = match ($this->category) {
+            'semua'    => User::where('role', 'users')->pluck('id'),
+            'tertentu' => collect($this->selectedMembers), // Ambil dari input manual
+
+            // Default: Cari user berdasarkan nama kategori di database
+            // Ini menangani: dosen, tendik, cs, mahasiswa, dan kategori baru di masa depan secara otomatis.
+            default    => User::where('categories', $this->category)->pluck('id'),
+        };
+
+        // Konversi ke array murni untuk keamanan query whereIn
+        $userIdsArray = $userIds->toArray();
+        $totalUsers = count($userIdsArray);
+
+        // Cek jika user kosong sebelum memulai transaksi DB
+        if ($totalUsers === 0) {
+            $this->addError('category', 'Tidak ada user ditemukan untuk kategori ini.');
+            return;
+        }
+
+        $amountTotal = (int) $totalUsers * (int) $this->nominal;
+
+        // 3. Mulai Transaksi Database
         DB::beginTransaction();
         try {
-            // 1. Tentukan Target User
-            $userIds = match ($this->category) {
-                'semua'     => User::where('role', 'users')->pluck('id'), // Ambil semua ID user
-                'dosen'     => User::where('categories', 'dosen')->pluck('id'), // Sesuaikan nama kolom di tabel users (categories/role)
-                'tendik'    => User::where('categories', 'tendik')->pluck('id'),
-                'mahasiswa' => User::where('categories', 'mahasiswa')->pluck('id'),
-                'tertentu'  => collect($this->selectedMembers), // Dari array manual
-                default     => collect([]),
-            };
 
-            // Hitung total user untuk kolom total_users
-            $totalUsers = count($userIds);
-
-            if ($totalUsers === 0) {
-                $this->addError('category', 'Tidak ada user ditemukan untuk kategori ini.');
-                return;
-            }
-
-            $amountTotal = $totalUsers * $this->nominal;
-            // 2. Simpan Data Voucher Utama
-            // Input type="month" menghasilkan "YYYY-MM", kita tambah "-01" agar valid masuk database timestamp/date
-            $formattedDate = $this->tenggat . '-01';
-
+            // A. Simpan Data Voucher Utama
             $voucher = Vouchers::create([
                 'name_voucher'    => $this->name_voucher,
                 'categories'      => $this->category,
                 'nominal'         => $this->nominal,
-                'tenggat_voucher' => $formattedDate,
                 'total_users'     => $totalUsers,
-                'totalVoucher'     => $amountTotal,
+                'totalVoucher'    => $amountTotal,
             ]);
 
-            // 3. Simpan ke Pivot (pivot_voucher)
-            // Kita perlu menyisipkan data 'saldo' ke tabel pivot
+            // B. Update Saldo User (Bulk Update via MyAmount)
+            // Hanya update user yang ID-nya ada di list
+            if (!empty($userIdsArray)) {
+                MyAmount::whereIn('user_id', $userIdsArray)
+                    ->increment('amount', $this->nominal);
+            }
+
+            // C. Simpan ke Pivot Table (History Voucher per User)
             $pivotData = [];
-            foreach ($userIds as $userId) {
+            $now = now(); // Ambil waktu sekarang sekali saja biar seragam
+
+            foreach ($userIdsArray as $userId) {
                 $pivotData[$userId] = [
-                    'saldo' => $this->nominal // Saldo awal = Nominal Voucher
+                    'saldo'      => $this->nominal,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
             }
 
-            // Gunakan sync/attach untuk insert batch ke pivot
+            // Attach data ke tabel pivot (pivot_voucher) dalam satu query batch
             $voucher->toUser()->attach($pivotData);
 
             DB::commit();
 
-            // Reset form dan beri notifikasi
-            $this->reset(['name_voucher', 'nominal', 'tenggat', 'category', 'selectedMembers']);
-            session()->flash('message', 'Voucher berhasil dibuat dan didistribusikan ke ' . $totalUsers . ' pengguna.');
+            // 4. Reset & Notifikasi
+            $this->reset(['name_voucher', 'nominal', 'category', 'selectedMembers']);
+            session()->flash('message', "Berhasil! Voucher didistribusikan ke {$totalUsers} pengguna.");
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Gagal menyimpan: ' . $e->getMessage());
+        }
+    }
+
+    public function updatedCategory($value)
+    {
+        // 1. Jika user memilih "Pilihan Tertentu" atau "Pilih Kategori" (kosong)
+        if ($value == 'tertentu' || empty($value)) {
+            $this->nominal = ''; // Kosongkan nominal atau set 0
+            return;
+        }
+
+        // 2. Cari data kategori di database berdasarkan nama yang dipilih
+        // Sesuaikan 'name_categories' dengan nama kolom di database Anda
+        $kategori = Categories::where('name_categories', $value)->first();
+
+        // 3. Jika ketemu, isi field nominal otomatis
+        if ($kategori) {
+            $this->nominal = $kategori->nominal;
         }
     }
 
     public function render()
     {
+        $dataCategories = Categories::get();
         return view('livewire.create-voucher', [
             'dataMember' => User::query()
                 ->where('role', 'users') // Filter utama: wajib role users
@@ -97,7 +136,8 @@ class CreateVoucher extends Component
                     });
                 })
                 ->limit(20)
-                ->get()
+                ->get(),
+            'dataCategories' => $dataCategories,
         ]);
     }
 }

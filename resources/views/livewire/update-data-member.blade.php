@@ -97,10 +97,10 @@
                             <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Kategori</label>
                             <select wire:model="role"
                                 class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-rose-500">
-                                <option value="dosen">Dosen</option>
-                                <option value="tendik">Tendik</option>
-                                <option value="mahasiswa">Mahasiswa</option>
-                                <option value="lainnya">Lainnya</option>
+                                @foreach ($dataCategories as $item)
+                                    <option value="{{ $item->name_categories }}" class="capitalize">
+                                        {{ $item->name_categories }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -209,7 +209,6 @@
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
                         <th class="px-6 py-4 font-semibold">ID-USER</th>
-                        <th class="px-6 py-4 font-semibold">Voucher</th>
                         <th class="px-6 py-4 font-semibold">Pembelian</th>
                         <th class="px-6 py-4 font-semibold">Tanggal</th>
                         <th class="px-6 py-4 font-semibold">Status</th>
@@ -219,9 +218,7 @@
                     @foreach ($transaksi as $item)
                         <tr class="hover:bg-slate-50 transition-colors">
                             <td class="px-6 py-4 text-sm font-medium text-blue-600">USR-{{ $item->id_user }}</td>
-                            <td class="px-6 py-4 text-sm font-semibold text-slate-900 truncate">{{ $item->id_voucher }}
-                            </td>
-                            <td class="px-6 py-4 text-sm text-slate-600">Rp
+                            <td class="px-6 py-4 text-sm font-bold text-slate-600">Rp
                                 {{ number_format($item->total_amount, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 text-sm text-slate-500">{{ $item->dateTime }}</td>
                             <td class="px-6 py-4">

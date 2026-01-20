@@ -4,11 +4,12 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Models\MyAmount;
 use App\Livewire\Voucher;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
@@ -37,6 +38,10 @@ class User extends Authenticatable
         return $this->belongsToMany(Vouchers::class, 'pivot_voucher', 'user_id', 'voucher_id')
                     ->withPivot('saldo')
                     ->withTimestamps();
+    }
+
+    public function userToMyAmount(){
+        return $this->hasOne(MyAmount::class);
     }
 
     /**

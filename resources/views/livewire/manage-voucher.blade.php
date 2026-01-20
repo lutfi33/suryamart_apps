@@ -36,15 +36,14 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Nominal (Rp)</label>
-                        <input type="number" wire:model="nominal" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-indigo-500">
+                        <input type="number" readonly wire:model="nominal" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Kategori</label>
                         <select wire:model="category" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-indigo-500">
-                            <option value="dosen">Dosen</option>
-                            <option value="tendik">Tendik</option>
-                            <option value="mahasiswa">Mahasiswa</option>
-                            <option value="umum">Umum</option>
+                            @foreach ($dataCategories as $item)
+                                <option value="{{ $item->name_categories }}">{{ $item->name_categories }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div>
@@ -87,7 +86,7 @@
     </div>
 
     {{-- BAGIAN BAWAH: 2 TABEL (PENGGUNA & TRANSAKSI) --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
         
         {{-- Tabel 1: Daftar Pengguna --}}
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[500px]">
@@ -103,7 +102,7 @@
                     <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 sticky top-0">
                         <tr>
                             <th class="px-6 py-3">Nama Member</th>
-                            <th class="px-6 py-3 text-right">Sisa Saldo</th>
+                            <th class="px-6 py-3 text-right">Saldo</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50 text-sm">
@@ -127,44 +126,6 @@
             </div>
         </div>
 
-        {{-- Tabel 2: Daftar Transaksi --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[500px]">
-            <div class="p-6 border-b border-slate-50 bg-slate-50/50 flex justify-between items-center sticky top-0">
-                <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
-                    Riwayat Transaksi
-                </h3>
-                <span class="bg-slate-200 text-slate-600 px-2 py-1 rounded text-xs font-bold"> Trx</span>
-            </div>
-            <div class="overflow-y-auto flex-1">
-                <table class="w-full text-left">
-                    <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 sticky top-0">
-                        <tr>
-                            <th class="px-6 py-3">Tanggal</th>
-                            <th class="px-6 py-3">Keterangan</th>
-                            <th class="px-6 py-3 text-right">Jumlah</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-50 text-sm">
-                        @forelse($transactions as $trx)
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="px-6 py-3 text-xs text-slate-500">
-                                    {{ \Carbon\Carbon::parse($trx->created_at)->format('d M Y H:i') }}
-                                </td>
-                                <td class="px-6 py-3 font-medium text-slate-700">
-                                    {{ $trx->keterangan ?? 'Pembelian' }}
-                                </td>
-                                <td class="px-6 py-3 text-right font-bold text-rose-500">
-                                    - Rp {{ number_format($trx->amount, 0, ',', '.') }}
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="px-6 py-8 text-center text-slate-400 italic">Belum ada transaksi menggunakan voucher ini.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
 
     </div>
 </div>

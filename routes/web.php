@@ -2,6 +2,7 @@
 
 use App\Livewire\Attendance;
 use App\Livewire\Auth\Login;
+use App\Livewire\Categories;
 use App\Livewire\CreateVoucher;
 use App\Livewire\DeletedMember;
 use App\Livewire\Evoucher;
@@ -53,6 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ROLE SUPERUSER
     Route::middleware(['role:superuser'])->group(function () {
         Route::get('/e-voucher', Evoucher::class)->name('evoucher');
+        Route::get('/categories-setting', Categories::class)->name('categories');
         Route::get('/sp-transaksi', Transaction::class)->name('lp.transaksi');
         Route::get('/member', Member::class)->name('member');
         Route::get('/setting', Setting::class)->name('setting');
