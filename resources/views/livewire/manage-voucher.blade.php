@@ -13,7 +13,7 @@
     </div>
 
     {{-- BAGIAN ATAS: FORM EDIT & AKSI --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {{-- Kolom Kiri: Form Edit --}}
         <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
             <h3 class="font-bold text-slate-800 mb-6 flex items-center gap-2">
@@ -41,6 +41,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Kategori</label>
                         <select wire:model="category" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-indigo-500">
+                            <option value="{{ $category }}">{{ $category }}</option>
                             @foreach ($dataCategories as $item)
                                 <option value="{{ $item->name_categories }}">{{ $item->name_categories }}</option>
                             @endforeach
@@ -57,31 +58,6 @@
                     </button>
                 </div>
             </form>
-        </div>
-
-        {{-- Kolom Kanan: Panel Aksi Bahaya --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-rose-50 rounded-full blur-2xl"></div>
-            
-            <div>
-                <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                    Zona Aksi
-                </h3>
-                <p class="text-sm text-slate-500 mb-6">Tindakan ini akan mempengaruhi seluruh pengguna yang memiliki voucher ini.</p>
-            </div>
-
-            <div class="space-y-3">
-                <button wire:click="endSeason" 
-                        wire:confirm="Yakin ingin mengakhiri musim? Voucher ini akan kadaluarsa untuk semua pengguna."
-                        class="w-full py-4 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-600 hover:text-white rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 group">
-                    <span class="flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
-                        Akhiri Musim
-                    </span>
-                    <span class="text-[10px] opacity-70 font-normal group-hover:text-rose-100">Set Expired Sekarang</span>
-                </button>
-            </div>
         </div>
     </div>
 

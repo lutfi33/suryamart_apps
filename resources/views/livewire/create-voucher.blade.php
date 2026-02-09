@@ -64,6 +64,45 @@
             </div>
         </div>
 
+        {{-- TAMPILAN MEMBER TERPILIH --}}
+        @if ($category === 'tertentu' && count($selectedMembers) > 0)
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mt-4 animate-fade-in-down">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-slate-700">
+                        Daftar Penerima <span class="text-rose-600">({{ count($selectedMembers) }})</span>
+                    </h4>
+                    <button type="button" @click="showMemberModal = true"
+                        class="text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline">
+                        + Tambah / Edit Member
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    @foreach ($selectedUsersList as $user)
+                        <div wire:key="selected-user-{{ $user->id }}"
+                            class="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl shadow-sm">
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=random&size=32"
+                                    class="w-8 h-8 rounded-full shrink-0">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">{{ $user->name }}</p>
+                                    <p class="text-[10px] text-slate-400 truncate">ID: {{ $user->id }}</p>
+                                </div>
+                            </div>
+                            <button type="button" wire:click="removeMember({{ $user->id }})"
+                                class="text-slate-400 hover:text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg transition-colors"
+                                title="Hapus user ini">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <div class="flex gap-4 pt-4">
             <button type="submit"
                 class="flex-1 cursor-pointer bg-rose-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-pink-600/20 hover:bg-rose-700 transition-all">Buat
@@ -97,18 +136,22 @@
 
                 <div class="overflow-y-auto p-6 space-y-3">
                     @forelse ($dataMember as $item)
-                        <label
-                            class="flex items-center justify-between p-4 border border-slate-100 rounded-2xl cursor-pointer hover:bg-slate-50 transition-all group">
+                        {{-- 1. Tambahkan wire:key UNIK di elemen pembungkus (label/div) --}}
+                        <label wire:key="member-{{ $item->id }}"
+                            class="flex items-center justify-between p-4 border border-slate-100 rounded-2xl cursor-pointer hover:bg-slate-50 transition-all group {{ in_array($item->id, $selectedMembers) ? 'bg-rose-50 border-rose-200' : '' }}">
+
                             <div class="flex items-center gap-3">
                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($item->name) }}&background=random"
                                     class="w-10 h-10 rounded-full shadow-sm">
                                 <div>
                                     <p class="text-sm font-bold text-slate-800 capitalize">{{ $item->name }}</p>
-                                    <p class="text-xs text-slate-500 italic">ID: {{ $item->id_voucher ?? $item->id }} •
+                                    <p class="text-xs text-slate-500 italic">ID: {{ $item->id }} •
                                         {{ ucfirst($item->role) }}</p>
                                 </div>
                             </div>
-                            <input type="checkbox" value="{{ $item->id }}" wire:model="selectedMembers"
+
+                            {{-- 2. Tambahkan modifier .live agar update realtime --}}
+                            <input type="checkbox" value="{{ $item->id }}" wire:model.live="selectedMembers"
                                 class="w-6 h-6 text-rose-600 border-slate-300 rounded-lg focus:ring-rose-500 cursor-pointer">
                         </label>
                     @empty

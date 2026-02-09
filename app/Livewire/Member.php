@@ -8,6 +8,8 @@ use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use App\Imports\MembersImport;
 use App\Models\Categories;
+use App\Models\MyAmount;
+use App\Models\TransactionUser;
 use App\Models\Vouchers;
 use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\Auth;
@@ -110,25 +112,19 @@ class Member extends Component
 
     public function delete($id)
     {
-        try {
-
-            // 2. Cari User
-            $user = User::find($id);
-
-            if ($user) {
-                // 3. Hapus User
-                // Pastikan relasi di database sudah 'ON DELETE CASCADE' jika ingin otomatis hapus voucher
-                // Jika tidak, hapus manual relasinya dulu: $user->vouchers()->detach();
-                $user->delete();
-
-                session()->flash('success', 'Member berhasil dihapus dari sistem.');
-            } else {
-                session()->flash('error', 'Member tidak ditemukan.');
-            }
-        } catch (\Exception $e) {
-            // Tangani jika ada error database (misal foreign key constraint)
-            session()->flash('error', 'Gagal menghapus: Data ini masih terkait dengan transaksi lain.');
+        $user = User::findOrFail($id);
+        $transaction = TransactionUser::where('id_user', $id);
+        $amount = MyAmount::where('user_id', $id);
+        if ($transaction) {
+            $transaction->delete();
         }
+        if ($amount) {
+            $amount->delete();
+        }
+        if ($user) {
+            $user->delete();
+        }
+        session()->flash('success', 'Member berhasil dihapus.');
     }
 
     public function render()

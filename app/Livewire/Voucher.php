@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Carbon\Carbon;
 use App\Models\User;
+use GuzzleHttp\Client;
 use Livewire\Component;
 use App\Models\MyAmount;
 use App\Models\Vouchers;
@@ -11,7 +12,9 @@ use Livewire\WithPagination;
 use Livewire\Attributes\Title;
 use App\Models\TransactionUser;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 #[Title('Penukaran Voucher')]
 
@@ -76,55 +79,138 @@ class Voucher extends Component
         $this->search = '';
     }
 
+    /**
+     * Tombol: Proses Transaksi (Tanpa WA)
+     */
     public function processTransaction()
+    {
+        $this->handleTransaction(false);
+    }
+
+    /**
+     * Tombol: Proses & Kirim WA
+     */
+    public function prosesAndSend()
+    {
+        $this->handleTransaction(true);
+    }
+
+    /**
+     * Logika Utama (Private)
+     */
+    private function handleTransaction($sendNotification = false)
     {
         // 1. Validasi Input
         $this->validate([
-            'nominalTukar' => 'required|numeric|min:1000', // Minimal belanja 1000 (sesuaikan)
+            'nominalTukar' => 'required|numeric|min:1000',
         ], [
             'nominalTukar.required' => 'Nominal harus diisi.',
-            'nominalTukar.min' => 'Minimal transaksi Rp 1.000',
+            'nominalTukar.min'      => 'Minimal transaksi Rp 1.000',
         ]);
 
-        // 2. Ambil Saldo User Saat Ini
-        // Asumsi relasi di User model adalah 'userToMyAmount'
+        // 2. Cek Saldo (Gunakan Eager Loading di query selectMember sebelumnya agar lebih efisien)
+        // Asumsi: $this->selectedMember sudah terisi user object
         $currentSaldo = $this->selectedMember->userToMyAmount->amount ?? 0;
 
-        // 3. Cek Apakah Saldo Cukup?
         if ($this->nominalTukar > $currentSaldo) {
-            $this->addError('nominalTukar', 'Saldo tidak mencukupi untuk transaksi ini.');
+            $this->addError('nominalTukar', 'Saldo tidak mencukupi.');
             return;
         }
 
+        // Simpan nilai ke variabel lokal sebelum di-reset nanti
+        $nominal = $this->nominalTukar;
+        $member  = $this->selectedMember;
+        $kasir   = Auth::user()->name;
+
         DB::beginTransaction();
         try {
-            // A. Simpan Data Transaksi (History)
+            // A. Simpan History
             TransactionUser::create([
-                'id_user'     => $this->selectedMember->id,
-                'total_amount'     => $this->nominalTukar,
-                'cashier'     => Auth::user()->name,
-                'dateTime' => now()
+                'id_user'      => $member->id,
+                'total_amount' => $nominal,
+                'cashier'      => $kasir,
+                'dateTime'     => now(),
             ]);
 
-            // B. Kurangi Saldo User (Decrement)
-            // Cara aman mengurangi saldo tanpa race condition
-            MyAmount::where('user_id', $this->selectedMember->id)
-                ->decrement('amount', $this->nominalTukar);
+            // B. Kurangi Saldo
+            MyAmount::where('user_id', $member->id)->decrement('amount', $nominal);
 
-            // C. Update Data di Komponen (Agar UI Realtime)
-            $this->selectedMember->refresh();
+            // C. Refresh Data Member untuk mendapatkan saldo terbaru
+            $member->refresh();
+            $newSaldo = $member->userToMyAmount->amount;
+
+            // D. Kirim Notifikasi WA (Jika diminta & Transaksi DB Berhasil)
+            if ($sendNotification) {
+                $this->sendWhatsAppNotification($member, $nominal, $newSaldo, $kasir);
+            }
 
             DB::commit();
 
-            // 4. Tutup Modal & Reset
+            // E. Reset & Tutup Modal
             $this->showModal = false;
             $this->reset(['nominalTukar', 'scanInput', 'search']);
 
-            // 5. Beri Notifikasi Sukses
-            session()->flash('success', 'Transaksi Berhasil! Saldo berhasil dipotong.');
+            session()->flash('success', 'Penggunaan Voucher Belanja Berhasil' . ($sendNotification ? ' & Notifikasi Terkirim!' : '!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
+            Log::error("Transaction Error: " . $e->getMessage());
+            session()->flash('error', 'Gagal memproses transaksi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Fungsi Terpisah untuk Kirim WA
+     */
+    private function sendWhatsAppNotification($member, $nominal, $saldo, $kasir)
+    {
+        try {
+            $targetNumber = $member->contact; // Asumsi contact sudah format 62xxx
+
+            // Format Pesan
+            $message = "Yth. Member Surya Mart😇, \n*{$member->name}*\n\n"
+                . "Berikut detail transaksi penukaran voucher Anda:\n\n"
+                . "📅 Tanggal : *" . now()->format('d M Y H:i') . "*\n"
+                . "💰 Nominal : *Rp " . number_format($nominal, 0, ',', '.') . "*\n"
+                . "💳 Sisa Saldo : *Rp " . number_format($saldo, 0, ',', '.') . "*\n"
+                . "💁 Kasir : {$kasir}\n\n"
+                . "Terima kasih telah berbelanja di Surya Mart 🙏🏻.\n"
+                . "Cek info penggunaan voucher hanya di www.suryamart.id\n\n"
+                . "Gabung Saluran Promo Harian Surya Mart: https://whatsapp.com/channel/0029VbC7vyH42DcbplnMCC0o";
+
+            $client = new Client([
+                'timeout' => 10,
+            ]);
+
+            $response = $client->post('https://api.fonnte.com/send', [
+                'headers' => [
+                    'Authorization' => env('FONNTE_API__KEY'),
+                    'Accept'        => 'application/json',
+                ],
+                'form_params' => [
+                    'target'  => $targetNumber,
+                    'message' => $message,
+                ],
+            ]);
+
+            // Ambil body response
+            $body = (string) $response->getBody();
+            $resBody = json_decode($body, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                Log::error('Response Fonnte bukan JSON');
+                Log::error($body);
+                return;
+            }
+
+            if (($resBody['status'] ?? false) === true) {
+                Log::info("OTP Terkirim ke {$targetNumber}");
+            } else {
+                Log::warning("Gagal kirim OTP. Reason: " . ($resBody['reason'] ?? 'Unknown'));
+            }
+        } catch (\Exception $e) {
+
+            // Error umum
+            Log::error("Fonnte Error: " . $e->getMessage());
         }
     }
 
@@ -145,14 +231,18 @@ class Voucher extends Component
             ->paginate(10);
 
         // Ambil data voucher untuk ditampilkan (jika perlu)
-        $vouchers = Vouchers::whereDate('tenggat_voucher', '>=', Carbon::today())
-            ->limit(3)
+        $vouchers = Vouchers::limit(3)
             ->get();
+
+        $nowTransaction = TransactionUser::where('cashier', Auth::user()->name)
+            ->whereDate('created_at', Carbon::today())
+            ->sum('total_amount');
 
         // Pastikan view ini adalah view yang ADA input search-nya
         return view('livewire.voucher', [
             'vouchers' => $vouchers,
-            'dataMember' => $dataMember
+            'dataMember' => $dataMember,
+            'nowTransaction' => $nowTransaction
         ]);
     }
 }

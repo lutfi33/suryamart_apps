@@ -35,6 +35,27 @@ class Attendance extends Component
         // return Excel::download(new AttendanceExport($this->dateStart, $this->dateEnd), 'rekap_absensi.xlsx');
     }
 
+    public function printPdf()
+    {
+        // Get data untuk di-print
+        $attendances = Attendances::with('Employee')
+            ->whereBetween('date', [$this->dateStart, $this->dateEnd])
+            ->when($this->search, function ($q) {
+                $q->whereHas('Employee', function ($sub) {
+                    $sub->where('name', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->latest('date')
+            ->get();
+
+        // Return view untuk print
+        return view('exports.attendance-print', [
+            'attendances' => $attendances,
+            'dateStart' => $this->dateStart,
+            'dateEnd' => $this->dateEnd
+        ]);
+    }
+
     public function render()
     {
         // Query Utama

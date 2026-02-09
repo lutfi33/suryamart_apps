@@ -105,35 +105,47 @@ class CreateVoucher extends Component
 
     public function updatedCategory($value)
     {
-        // 1. Jika user memilih "Pilihan Tertentu" atau "Pilih Kategori" (kosong)
+        // Reset selected members jika pindah dari 'tertentu' ke kategori lain
+        if ($value != 'tertentu') {
+            $this->selectedMembers = [];
+        }
+
+        // ... (kode logic nominal anda yang lama tetap disini) ...
         if ($value == 'tertentu' || empty($value)) {
-            $this->nominal = ''; // Kosongkan nominal atau set 0
+            $this->nominal = '';
             return;
         }
 
-        // 2. Cari data kategori di database berdasarkan nama yang dipilih
-        // Sesuaikan 'name_categories' dengan nama kolom di database Anda
         $kategori = Categories::where('name_categories', $value)->first();
-
-        // 3. Jika ketemu, isi field nominal otomatis
         if ($kategori) {
             $this->nominal = $kategori->nominal;
         }
     }
 
+    public function removeMember($id)
+    {
+        // Hapus ID dari array selectedMembers
+        $this->selectedMembers = array_diff($this->selectedMembers, [$id]);
+        // Re-index array agar rapi (opsional tapi disarankan)
+        $this->selectedMembers = array_values($this->selectedMembers);
+    }
+
     public function render()
     {
+        // Ambil Data User Detail berdasarkan ID yang dicentang
+        $selectedUsersList = [];
+        if (!empty($this->selectedMembers)) {
+            $selectedUsersList = User::whereIn('id', $this->selectedMembers)->get();
+        }
+
         $dataCategories = Categories::get();
+
         return view('livewire.create-voucher', [
+            'selectedUsersList' => $selectedUsersList, // <-- KIRIM DATA INI KE VIEW
             'dataMember' => User::query()
-                ->where('role', 'users') // Filter utama: wajib role users
+                ->where('role', 'users')
                 ->when($this->searchMember, function ($q) {
-                    // Mengelompokkan pencarian agar tidak merusak filter 'role'
-                    $q->where(function ($query) {
-                        $query->where('nama', 'like', '%' . $this->searchMember . '%')
-                            ->orWhere('email', 'like', '%' . $this->searchMember . '%');
-                        // Ganti 'email' atau 'id' sesuai kebutuhan pencarian Anda
-                    });
+                    $q->where('name', 'like', '%' . $this->searchMember . '%');
                 })
                 ->limit(20)
                 ->get(),

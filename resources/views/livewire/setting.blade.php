@@ -159,7 +159,7 @@
                                         +62
                                     </span>
 
-                                    <input type="text" wire:model="no_wa"
+                                    <input type="number" wire:model="no_wa"
                                         class="w-full pl-12 bg-slate-50 border border-slate-300 rounded-xl p-2 text-sm focus:ring-pink-500
                             @error('no_wa') border-red-500 @enderror"
                                         placeholder="8123456789" />

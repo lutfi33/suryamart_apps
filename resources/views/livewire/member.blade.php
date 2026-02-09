@@ -35,7 +35,7 @@
             </span>
             <input type="text" wire:model.live="search"
                 class="block w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-10 pr-10 text-sm focus:ring-1 focus:ring-rose-500 transition-all outline-none"
-                placeholder="Cari ID, nama, atau kategori...">
+                placeholder="Cari nama...">
 
             @if ($search)
                 <button wire:click="$set('search', '')"
@@ -166,7 +166,7 @@
                     <div class="border-t border-slate-100 my-1"></div>
 
                     <!-- Tambah Excel -->
-                    <button @click="openExcelModal = true; openDropdown = false"
+                    {{-- <button @click="openExcelModal = true; openDropdown = false"
                         class="flex items-start gap-3 w-full px-4 py-3
                        text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-600
                        rounded-xl transition-colors group">
@@ -181,7 +181,7 @@
                             <p class="font-bold leading-tight">Tambah via Excel</p>
                             <p class="text-xs text-slate-400">Import banyak data</p>
                         </div>
-                    </button>
+                    </button> --}}
 
                 </div>
             </div>
@@ -305,8 +305,7 @@
                 {{-- Teks Konfirmasi --}}
                 <h3 class="text-xl font-black text-slate-800 mb-2">Hapus Member Ini?</h3>
                 <p class="text-sm text-slate-500 leading-relaxed mb-8">
-                    Data yang dihapus <span class="text-rose-600 font-bold">tidak dapat dikembalikan</span>. Semua
-                    riwayat transaksi user ini juga akan terhapus.
+                    Data yang dihapus hanya data user. Data Transaction lainnya akan terhapus di Tabel Sampah.
                 </p>
 
                 {{-- Tombol Aksi --}}
@@ -504,7 +503,8 @@
                                 class="w-full bg-slate-50 border-slate-200 rounded-xl p-2 border-1 text-sm focus:ring-pink-500 @error('role') border-red-500 @enderror">
                                 <option value="">Pilih Kategori</option>
                                 @foreach ($dataCategories as $item)
-                                    <option value="{{ $item->name_categories }}" class="capitalize">{{ $item->name_categories }}</option>
+                                    <option value="{{ $item->name_categories }}" class="capitalize">
+                                        {{ $item->name_categories }}</option>
                                 @endforeach
                                 <option value="lainnya">Lainnya</option>
                             </select>

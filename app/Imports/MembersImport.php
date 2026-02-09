@@ -19,13 +19,10 @@ class MembersImport implements ToModel, WithHeadingRow
     {
         // $row['nama_kolom_di_excel'];
         return new User([
-            'id_voucher'  => $row['id_voucher'] ?? null,
             'name'     => $row['nama'],
-            'email'    => $row['email'],
+            'password' => Hash::make($row['whatsapp']), // Password default
             'contact'    => $row['whatsapp'],
             'categories'   => $row['kategori'] ?? 'lainnya',
-            'role'   => 'users',
-            'password' => Hash::make($row['whatsapp']), // Password default
         ]);
     }
 }

@@ -7,30 +7,37 @@ use Livewire\Component;
 use App\Models\Categories;
 use Livewire\Attributes\Title;
 use App\Models\TransactionUser;
+use Illuminate\Container\Attributes\Auth;
 use Illuminate\Support\Facades\Hash;
+use Livewire\WithPagination;
 
 #[Title('Update Data Member')]
 class UpdateDataMember extends Component
 {
+    use WithPagination;
+
     public $userId;
-    public $name, $email, $no_wa, $role, $id_card;
+    public $name, $email, $no_wa, $role, $id_card, $categories;
     public $totalSaldo = 0;
-    public $vouchers = [];
+    public $vouchers;
     public $id_card_prefix = 2520;
     public $id_card_suffix;
+    public $totalVoucher;
+    public $transaksi = [];
 
     public function mount($id)
     {
         // Ambil user beserta relasi voucher (pivot) untuk history
         $user = User::with(['vouchers', 'userToMyAmount'])->findOrFail($id);
 
-
+        $this->vouchers = $user->vouchers;
         $this->userId  = $user->id;
         $this->name    = $user->name;
         $this->email   = $user->email;
         $this->no_wa   = $user->contact; // Sesuai mapping db Anda
-        $this->role    = $user->categories; // Sesuai mapping db Anda
+        $this->categories    = $user->categories; // Sesuai mapping db Anda
         $this->id_card = $user->id_voucher;
+        $this->totalVoucher = $user->vouchers->count();
         if ($this->id_card) {
             $this->id_card_suffix = substr($this->id_card, 4);
         }
@@ -39,8 +46,8 @@ class UpdateDataMember extends Component
         // $this->totalSaldo =
         $this->totalSaldo = $user->userToMyAmount->amount;
 
-        // Ambil data voucher untuk tabel riwayat
-        $this->vouchers = $user->vouchers;
+        // get transaction
+        $this->transaksi = TransactionUser::with('user')->where('id_user', $this->userId)->get();
     }
 
     public function update()
@@ -88,7 +95,7 @@ class UpdateDataMember extends Component
     public function render()
     {
         $dataCategories = Categories::orderBy('nominal', 'desc')->get();
-        $transaksi = TransactionUser::get();
-        return view('livewire.update-data-member', compact('transaksi', 'dataCategories'));
+
+        return view('livewire.update-data-member', compact( 'dataCategories'));
     }
 }

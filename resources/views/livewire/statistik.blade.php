@@ -97,7 +97,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach ($user->vouchers as $item)
+                        @forelse ($vouchers as $item)
                             <tr class="hover:bg-slate-50 transition-colors">
                                 <td class="px-6 py-4 text-sm font-medium text-blue-600">{{ $item->name_voucher }}</td>
                                 <td class="px-6 py-4 text-sm text-slate-600">Rp
@@ -108,48 +108,42 @@
                                 <td class="px-6 py-4">
                                     <span
                                         class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Aktif</span>
-                                    {{-- @if ($trx['status'] === 'success')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Success</span>
-                            @elseif($trx['status'] === 'pending')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-600">Pending</span>
-                            @else
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-600">Failed</span>
-                            @endif --}}
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-6 py-8 text-center text-slate-500">
+                                    Belum ada voucher
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination Links -->
+            @if ($vouchers->hasPages())
+                <div class="px-6 py-4 border-t border-slate-100 bg-slate-50">
+                    {{ $vouchers->links() }}
+                </div>
+            @endif
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm min-h-[350px]">
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="font-bold text-slate-800 text-lg">Revenue Statistics</h3>
-                    <div class="flex bg-slate-100 p-1 rounded-lg">
-                        <button
-                            class="px-3 py-1 text-xs font-bold bg-white text-indigo-600 rounded-md shadow-sm">Income</button>
-                        <button class="px-3 py-1 text-xs font-bold text-slate-500">Outcome</button>
-                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg">Statistik Transaksi Harian</h3>
+                    <div class="text-xs text-slate-400">7 hari terakhir</div>
                 </div>
-                <div
-                    class="h-64 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center">
-                    <div class="text-center">
-                        <svg class="w-12 h-12 text-slate-300 mx-auto mb-2" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        <p class="text-slate-400 text-sm font-medium italic">Interactive chart will be rendered here</p>
-                    </div>
+                <div class="h-64">
+                    <canvas id="dailyTransactionChart"></canvas>
                 </div>
             </div>
 
             <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
                 <h3 class="font-bold text-slate-800 text-lg mb-6">Aktivitas Terkahir</h3>
                 <div class="space-y-6">
-                    @foreach ($transactions as $item)
+                    @forelse ($transactions as $item)
                         <div class="flex gap-4">
                             <div
                                 class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
@@ -165,7 +159,9 @@
                             <div class="ml-auto text-sm font-bold text-rose-500 truncate">Rp {{ $item->total_amount }}
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="text-center text-slate-400 text-sm py-4">Belum ada transaksi</p>
+                    @endforelse
 
                 </div>
                 <a href="{{ route('transaksi') }}" wire:navigate
@@ -176,3 +172,71 @@
         </div>
     </div>
 </div>
+
+@assets
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@endassets
+
+@script
+<script>
+    const ctx = document.getElementById('dailyTransactionChart');
+    if (ctx) {
+        const dailyLabels = {!! $dailyLabels !!};
+        const dailyData = {!! $dailyTransactions !!};
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'Transaksi (Rp)',
+                    data: dailyData,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#64748b',
+                            font: { size: 12, weight: '600' }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(100, 116, 139, 0.1)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 11 }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+@endscript

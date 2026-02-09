@@ -95,8 +95,9 @@
 
                         <div>
                             <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Kategori</label>
-                            <select wire:model="role"
+                            <select wire:model="categories"
                                 class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-rose-500">
+                                <option value="{{ $categories }}">{{ $categories }}</option>
                                 @foreach ($dataCategories as $item)
                                     <option value="{{ $item->name_categories }}" class="capitalize">
                                         {{ $item->name_categories }}</option>
@@ -139,7 +140,7 @@
                     <div class="flex items-center justify-between border-t border-white/20 pt-4">
                         <div>
                             <p class="text-[10px] text-rose-100 uppercase">Jumlah Voucher</p>
-                            <p class="font-bold">11 Kupon</p>
+                            <p class="font-bold">{{ $totalVoucher }} Kupon</p>
                         </div>
                         <div class="text-right">
                             <p class="text-[10px] text-rose-100 uppercase">Status</p>
@@ -200,42 +201,78 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-        <div class="p-6 border-b border-slate-50 bg-slate-50/50">
-            <h3 class="font-bold text-slate-800">Riwayat Transaksi</h3>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                        <th class="px-6 py-4 font-semibold">ID-USER</th>
-                        <th class="px-6 py-4 font-semibold">Pembelian</th>
-                        <th class="px-6 py-4 font-semibold">Tanggal</th>
-                        <th class="px-6 py-4 font-semibold">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach ($transaksi as $item)
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-medium text-blue-600">USR-{{ $item->id_user }}</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-600">Rp
-                                {{ number_format($item->total_amount, 0, ',', '.') }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-500">{{ $item->dateTime }}</td>
-                            <td class="px-6 py-4">
-                                <span
-                                    class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Aktif</span>
-                                {{-- @if ($trx['status'] === 'success')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Success</span>
-                            @elseif($trx['status'] === 'pending')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-600">Pending</span>
-                            @else
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-600">Failed</span>
-                            @endif --}}
-                            </td>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-50 bg-slate-50/50">
+                <h3 class="font-bold text-slate-800">Riwayat Transaksi</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                            <th class="px-6 py-4 font-semibold">ID-USER</th>
+                            <th class="px-6 py-4 font-semibold">Pembelian</th>
+                            <th class="px-6 py-4 font-semibold">Tanggal</th>
+                            <th class="px-6 py-4 font-semibold">Status</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($transaksi as $item)
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-blue-600 capitalize">
+                                    {{ $item->user->name }}</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-600">Rp
+                                    {{ number_format($item->total_amount, 0, ',', '.') }}</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">{{ $item->dateTime }}</td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Success</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-50 bg-slate-50/50">
+                <h3 class="font-bold text-slate-800">Data Voucher</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                            <th class="px-6 py-4 font-semibold">Voucher</th>
+                            <th class="px-6 py-4 font-semibold">Amount</th>
+                            <th class="px-6 py-4 font-semibold">Active</th>
+                            <th class="px-6 py-4 font-semibold">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($vouchers as $item)
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-blue-600">{{ $item->name_voucher }}</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">Rp
+                                    {{ number_format($item->pivot->saldo, 0, ',', '.') }}</td>
+
+                                <td class="px-6 py-4 text-sm font-semibold text-slate-900">
+                                    {{ \Carbon\Carbon::parse($item->tenggat_voucher)->format('d M Y') }}</td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-600">Aktif</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-6 py-8 text-center text-slate-500">
+                                    Belum ada voucher
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
 </div>

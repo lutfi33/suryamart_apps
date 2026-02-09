@@ -28,6 +28,20 @@
         </div>
     </div>
 
+    @if (session()->has('success'))
+        <div class="bg-emerald-100 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-xl shadow-sm mb-4 flex justify-between items-center"
+            x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <p class="font-bold">{{ session('success') }}</p>
+            </div>
+            <button @click="show = false" class="text-emerald-500 hover:text-emerald-800">&times;</button>
+        </div>
+    @endif
+
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <div class="lg:col-span-2 space-y-6">
@@ -156,21 +170,19 @@
             <div
                 class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
                 <div class="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
-                <h4 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Ringkasan Kuota</h4>
+                <h4 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Penggunaan Voucher</h4>
                 <div class="space-y-4">
                     <div class="flex justify-between items-end">
                         <div>
                             <p class="text-xs text-slate-400">Total Voucher Keluar</p>
-                            <p class="text-2xl font-bold">1,240 <span
-                                    class="text-xs font-normal text-slate-500">pcs</span></p>
+                            <p class="text-2xl font-bold">Rp{{ number_format($nowTransaction, 0, ',', '.') }} <span
+                                    class="text-xs font-normal text-slate-500">-</span></p>
                         </div>
                         <div class="text-right">
-                            <p class="text-xs text-emerald-400 font-bold">+12%</p>
-                            <p class="text-[10px] text-slate-500 uppercase">Minggu Ini</p>
+                            <p class="text-xs text-emerald-400 font-bold">{{ \Carbon\Carbon::now()->format('d M Y') }}
+                            </p>
+                            <p class="text-[10px] text-slate-500 uppercase">Hari Ini</p>
                         </div>
-                    </div>
-                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div class="h-full bg-rose-600 w-3/4 rounded-full"></div>
                     </div>
                 </div>
             </div>
@@ -186,8 +198,8 @@
                             class="p-3 border-2 border-dashed border-slate-100 rounded-2xl group hover:border-rose-200 transition-all cursor-pointer">
                             <p class="text-xs font-bold text-rose-600 uppercase">{{ $item->name_voucher }}</p>
                             <p class="text-sm font-bold text-slate-800">Nominal : {{ $item->nominal }}</p>
-                            <p class="text-[10px] text-slate-400 mt-1 italic">Tenggat
-                                {{ \Carbon\Carbon::parse($item->tenggat_voucher)->format('d M Y') }}</p>
+                            <p class="text-[10px] text-slate-400 mt-1 italic">Aktif
+                                {{ \Carbon\Carbon::parse($item->created_at)->format('d M Y') }}</p>
                         </div>
                     </div>
                 @endforeach
@@ -325,44 +337,46 @@
                                             {{-- Card Data Diri --}}
                                             <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5 space-y-4">
                                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                     {{-- Baris 1: Nama Lengkap --}}
-                                                <div class="flex items-start gap-4">
-                                                    <div class="mt-1 p-2 bg-white text-slate-400 rounded-xl shadow-sm">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.356 1.763-1 2.438-.644.675-1.55.932-2.305 1.055C4.745 8.59 2 8.34 2 8" />
-                                                        </svg>
+                                                    {{-- Baris 1: Nama Lengkap --}}
+                                                    <div class="flex items-start gap-4">
+                                                        <div
+                                                            class="mt-1 p-2 bg-white text-slate-400 rounded-xl shadow-sm">
+                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.356 1.763-1 2.438-.644.675-1.55.932-2.305 1.055C4.745 8.59 2 8.34 2 8" />
+                                                            </svg>
+                                                        </div>
+                                                        <div class="flex-1">
+                                                            <p
+                                                                class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                                                Nama Lengkap</p>
+                                                            <p class="font-bold text-slate-800 text-lg">
+                                                                {{ $selectedMember->name }}</p>
+                                                        </div>
                                                     </div>
-                                                    <div class="flex-1">
-                                                        <p
-                                                            class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                                                            Nama Lengkap</p>
-                                                        <p class="font-bold text-slate-800 text-lg">
-                                                            {{ $selectedMember->name }}</p>
+                                                    {{-- Baris 2 role --}}
+                                                    <div class="flex items-start gap-4">
+                                                        <div
+                                                            class="mt-1 p-2 bg-white text-slate-400 rounded-xl shadow-sm">
+                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.356 1.763-1 2.438-.644.675-1.55.932-2.305 1.055C4.745 8.59 2 8.34 2 8" />
+                                                            </svg>
+                                                        </div>
+                                                        <div class="flex-1">
+                                                            <p
+                                                                class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                                                Role</p>
+                                                            <p class="font-mono text-slate-800 text-sm">
+                                                                {{ $selectedMember->categories }}</p>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                {{-- Baris 2 role --}}
-                                                <div class="flex items-start gap-4">
-                                                    <div class="mt-1 p-2 bg-white text-slate-400 rounded-xl shadow-sm">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.356 1.763-1 2.438-.644.675-1.55.932-2.305 1.055C4.745 8.59 2 8.34 2 8" />
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1">
-                                                        <p
-                                                            class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                                                            Role</p>
-                                                        <p class="font-mono text-slate-800 text-sm">
-                                                            {{ $selectedMember->categories }}</p>
-                                                    </div>
-                                                </div>
-                                                </div>
-                                               
+
 
                                                 {{-- Divider Tipis --}}
                                                 <div class="h-px bg-slate-200/60 w-full"></div>
@@ -432,19 +446,65 @@
                                             @enderror
                                         </div>
 
-                                        {{-- Tombol Aksi --}}
-                                        <div class="mt-8 pt-6 border-t border-slate-100">
-                                            <button wire:click="processTransaction"
-                                                class="w-full py-4 bg-rose-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-rose-600/20 hover:bg-rose-700 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
-                                                >
-                                                <span>Proses Transaksi</span>
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                                                </svg>
+                                        <div
+                                            class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row gap-4">
+
+                                            {{-- Tombol 1: Proses Transaksi --}}
+                                            <button wire:click="processTransaction" wire:loading.attr="disabled"
+                                                class="flex-1 py-4 bg-orange-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-orange-600/20 hover:bg-orange-700 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2">
+
+                                                {{-- Teks Normal --}}
+                                                <span wire:loading.remove wire:target="processTransaction">Proses
+                                                    Transaksi</span>
+
+                                                {{-- Loading State --}}
+                                                <span wire:loading wire:target="processTransaction"
+                                                    class="flex items-center gap-2">
+                                                    <svg class="animate-spin h-5 w-5"
+                                                        xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                        viewBox="0 0 24 24">
+                                                        <circle class="opacity-25" cx="12" cy="12"
+                                                            r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                        <path class="opacity-75" fill="currentColor"
+                                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                                        </path>
+                                                    </svg>
+                                                    Memproses...
+                                                </span>
+                                            </button>
+
+                                            {{-- Tombol 2: Proses & Kirim WA --}}
+                                            <button wire:click="prosesAndSend" wire:loading.attr="disabled"
+                                                class="flex-1 py-4 bg-emerald-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2">
+
+                                                {{-- Teks Normal --}}
+                                                <div wire:loading.remove wire:target="prosesAndSend"
+                                                    class="flex items-center gap-2">
+                                                    <span>Proses & Kirim WA</span>
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                                    </svg>
+                                                </div>
+
+                                                {{-- Loading State --}}
+                                                <div wire:loading wire:target="prosesAndSend"
+                                                    class="flex items-center gap-2">
+                                                    <svg class="animate-spin h-5 w-5"
+                                                        xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                        viewBox="0 0 24 24">
+                                                        <circle class="opacity-25" cx="12" cy="12"
+                                                            r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                        <path class="opacity-75" fill="currentColor"
+                                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                                        </path>
+                                                    </svg>
+                                                    Mengirim...
+                                                </div>
                                             </button>
                                         </div>
+
                                     </div>
                                 </div>
                             </div>

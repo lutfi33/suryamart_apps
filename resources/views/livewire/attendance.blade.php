@@ -1,7 +1,7 @@
 <div class="space-y-8">
     
     {{-- HEADER & SUMMARY CARD --}}
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
         {{-- Card 1: Total Record --}}
         <div class="bg-white p-3 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-2">
             <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
@@ -13,7 +13,7 @@
             </div>
         </div>
     
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-2">
             <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
             </div>
@@ -36,14 +36,14 @@
             </div>
         </div>
 
-        {{-- Card 3: Action (Export) --}}
+        {{-- Card 3: Action (Print PDF) --}}
         <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-3 rounded-3xl shadow-lg text-white flex flex-col justify-center items-start">
-            <p class="text-xs text-slate-400 mb-2">Butuh laporan fisik?</p>
-            <button wire:click="downloadExcel" wire:loading.attr="disabled"
+            <p class="text-xs text-slate-400 mb-2">Cetak laporan?</p>
+            <button wire:click="printPdf" wire:loading.attr="disabled"
                 class="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl transition-all font-bold text-sm w-full justify-center">
-                <svg wire:loading.remove class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                <svg wire:loading.remove class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                 <svg wire:loading class="w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                <span>Export Excel</span>
+                <span>Print PDF</span>
             </button>
         </div>
     </div>
@@ -57,10 +57,10 @@
             {{-- Date Range Picker --}}
             <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm w-full md:w-auto">
                 <input type="date" wire:model.live="dateStart" 
-                    class="border-none bg-transparent text-sm font-bold text-slate-600 focus:ring-0 rounded-lg cursor-pointer">
+                    class="border-none bg-transparent text-sm p-3 font-bold text-slate-600 focus:ring-0 rounded-lg cursor-pointer">
                 <span class="text-slate-400">-</span>
                 <input type="date" wire:model.live="dateEnd" 
-                    class="border-none bg-transparent text-sm font-bold text-slate-600 focus:ring-0 rounded-lg cursor-pointer">
+                    class="border-none bg-transparent text-sm p-3 font-bold text-slate-600 focus:ring-0 rounded-lg cursor-pointer">
             </div>
 
             {{-- Search Bar --}}
@@ -95,7 +95,7 @@
                                     </div>
                                     <div>
                                         <p class="font-bold text-slate-800">{{ $item->Employee->name }}</p>
-                                        <p class="text-xs text-slate-400">{{ $item->Employee->email }}</p>
+
                                     </div>
                                 </div>
                             </td>
@@ -133,7 +133,7 @@
                             </td>
 
                             {{-- Status --}}
-                            <td class="px-6 py-4 text-center">x
+                            <td class="px-6 py-4 text-center">
                                 @php
                                     $statusColor = match($item->status) {
                                         'Hadir' => 'bg-emerald-100 text-emerald-700',

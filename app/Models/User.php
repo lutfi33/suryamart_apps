@@ -30,8 +30,12 @@ class User extends Authenticatable
         'contact',
         'categories',
         'id_voucher',
+        'verified_at',
     ];
 
+    public function TransactionUser(){
+        return $this->hasMany(TransactionUser::class);
+    }
     public function vouchers()
     {
         // Pastikan panggil Voucher::class (Singular) sesuai perbaikan di atas

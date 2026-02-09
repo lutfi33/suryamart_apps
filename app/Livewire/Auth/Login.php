@@ -26,7 +26,7 @@ class Login extends Component
             'email'    => 'required',
             'password' => 'required',
         ], [
-            'email.required' => 'Email atau Nomor WA wajib diisi.',
+            'email.required'    => 'Email atau Nomor WA wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
@@ -34,26 +34,33 @@ class Login extends Component
 
         // 2. Tentukan login via email atau nomor WA
         if (filter_var($input, FILTER_VALIDATE_EMAIL)) {
-
             // LOGIN VIA EMAIL
             $loginType = 'email';
             $loginValue = $input;
         } else {
-
             // LOGIN VIA NOMOR WA
             $loginType = 'contact';
 
-            // 🔥 NORMALISASI NOMOR WA
-            // 08xxxx  → 62xxxx
-            // +62xxxx → 62xxxx
+            // 🔥 NORMALISASI NOMOR WA (USERNAME)
             $loginValue = preg_replace('/^0/', '62', $input);
             $loginValue = preg_replace('/^\+62/', '62', $loginValue);
+        }
+
+        // 🔥 NORMALISASI NOMOR WA (PASSWORD)
+        // Kita tampung dulu password inputan user
+        $passwordValue = $this->password;
+
+        // Cek apakah password hanya berisi angka (indikasi nomor HP)
+        // Jika passwordnya teks biasa (misal: "0812Secret"), kode ini tidak akan dijalankan.
+        if (is_numeric($passwordValue)) {
+            $passwordValue = preg_replace('/^0/', '62', $passwordValue);
+            $passwordValue = preg_replace('/^\+62/', '62', $passwordValue);
         }
 
         // 3. Susun kredensial
         $credentials = [
             $loginType => $loginValue,
-            'password' => $this->password,
+            'password' => $passwordValue, // Gunakan variabel password yang sudah dinormalisasi
         ];
 
         // 4. Proses login

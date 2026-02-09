@@ -60,17 +60,10 @@ class UserAttendance extends Component
                     'id_employee' => $fullRfid,
                     'date'        => $today,
                     'check_in'    => $now,
-                    'status'      => 'Hadir',
+                    'status'      => 'Berangkat',
                 ]);
 
                 session()->flash('success', 'Berhasil Presensi Masuk! 💪');
-
-                // Opsional: Jangan langsung tutup modal agar pesan terbaca, 
-                // biarkan user menutupnya atau gunakan delay di frontend.
-                // $this->showModal = false; 
-
-                // JIKA TETAP INGIN TUTUP MODAL:
-                // Pastikan Anda memindahkan alert success ke LUAR modal (di halaman utama)
                 $this->showModal = false;
             }
         }
@@ -90,6 +83,7 @@ class UserAttendance extends Component
             } else {
                 $attendance->update([
                     'check_out' => $now,
+                    'status'    => 'Hadir',
                 ]);
 
                 session()->flash('success', 'Berhasil Presensi Pulang! 👋');
@@ -105,9 +99,11 @@ class UserAttendance extends Component
 
     public function render()
     {
-        // Ambil riwayat absensi user ini (5 terakhir)
-        $history = Attendances::with('Employee')->latest('date')
-            ->limit(5)
+        // Ambil riwayat absensi harian (hari ini)
+        $today = Carbon::today();
+        $history = Attendances::with('Employee')
+            ->whereDate('date', $today)
+            ->latest('date')->orderBy('id', 'desc')
             ->get();
 
         return view('livewire.user-attendance', [
